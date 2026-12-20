@@ -1,0 +1,41 @@
+[package]
+name = "inkglass"
+description = "InkGlass — рисование поверх окон"
+version = "0.7.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[lib]
+# Суффикс `_lib`, чтобы имя библиотеки не совпало с бинарником на Windows (rust-lang/cargo#8519).
+name = "inkglass_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# macos-private-api — прозрачное окно на macOS.
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+auto-launch = "0.6"
+# Системные диалоги «Сохранить» / «Открыть» для файлов холста.
+tauri-plugin-dialog = "2"
+# Картинка холста в буфер обмена — надёжнее Web Clipboard API, который зависит от фокуса и «жеста».
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Снимок экрана для скриншотов области (Windows, macOS, Linux X11/Wayland).
+xcap = "0.9"
+
+[target.'cfg(windows)'.dependencies]
+# Состояние клавиш вне фокуса окна и доступ к буферу обмена.
+windows-sys = { version = "0.61", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Ole", "Win32_Graphics_Gdi", "Win32_Foundation"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

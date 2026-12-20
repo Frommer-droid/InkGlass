@@ -1,0 +1,115 @@
+/* InkGlass — тема One Dark по стандарту владельца (скилл one-dark-theme).
+   Файл пишем руками: ProAnima Brand даёт только иконки, языки и общие строки (scripts/brand-assets.mjs).
+   Сначала палитра THEME_COLORS 1-в-1 (--od-*), затем производные оттенки, тени и семантические
+   токены --pa-* для style.css и canvas. Своих цветов интерфейса в style.css нет. */
+:root {
+  /* THEME_COLORS: 27 токенов, значения дословно из скилла one-dark-theme. */
+  --od-background: #282C34;
+  --od-surface: #21252B;
+  --od-surface-alt: #2C313C;
+  --od-surface-hover: #353B45;
+  --od-surface-pressed: #181A1F;
+  --od-alternate: #262A32;
+  --od-selection: #3E4451;
+  --od-primary: #3E4451;
+  --od-primary-hover: #4B5263;
+  --od-accent: #61AFEF;
+  --od-accent-hover: #7BC0F6;
+  --od-accent-pressed: #4D95C7;
+  --od-success: #98C379;
+  --od-text: #ABB2BF;
+  --od-text-strong: #E6E6E6;
+  --od-muted: #9DA5B4;
+  --od-on-accent: #21252B;
+  --od-border: #3E4451;
+  --od-focus: #61AFEF;
+  --od-danger: #E06C75;
+  --od-danger-text: #E8838B;
+  --od-danger-surface: #352A31;
+  --od-warning: #D19A66;
+  --od-disabled-text: #5C6370;
+  --od-disabled-background: #21252B;
+  --od-disabled-border: #2C313C;
+  --od-scrollbar: #4B5263;
+
+  /* DERIVED_COLORS: только оттенки, которых нет в палитре (hover/pressed и тени). */
+  --od-success-hover: #B3D898;
+  --od-warning-hover: #E4B183;
+  --od-danger-pressed: #A9505A;
+  --od-highlight: rgba(255, 255, 255, 0.05);
+  --od-scrim: rgba(24, 26, 31, 0.72);
+  --od-elevation-1: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.40);
+  --od-elevation-2: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 24px -8px rgba(0, 0, 0, 0.60);
+  --od-elevation-3: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 64px -16px rgba(0, 0, 0, 0.72);
+
+  /* Семантические токены InkGlass: style.css и ui/theme.js используют только --pa-*. */
+  --pa-canvas: var(--od-background);
+  --pa-surface-1: var(--od-surface-alt);      /* поля, лунки и сегменты */
+  --pa-surface-2: var(--od-surface);          /* карточки и панели */
+  --pa-surface-3: var(--od-surface-alt);      /* приподнятые плашки: тосты, клавиши, подсказка, памятка */
+  --pa-surface-4: var(--od-surface-hover);    /* дорожка выключенного переключателя */
+  --pa-surface-hover: var(--od-surface-hover);
+  --pa-surface-pressed: var(--od-surface-pressed);
+  --pa-line: var(--od-border);
+  --pa-line-strong: var(--od-primary-hover);
+  --pa-ink: var(--od-text);
+  --pa-strong: var(--od-text-strong);
+  --pa-muted: var(--od-muted);
+  --pa-dim: var(--od-disabled-text);
+  --pa-accent: var(--od-accent);
+  --pa-accent-hover: var(--od-accent-hover);
+  --pa-accent-pressed: var(--od-accent-pressed);
+  --pa-on-accent: var(--od-on-accent);
+  --pa-success: var(--od-success);
+  --pa-success-hover: var(--od-success-hover);
+  --pa-warning: var(--od-warning);
+  --pa-warning-hover: var(--od-warning-hover);
+  --pa-critical: var(--od-danger);
+  --pa-danger-text: var(--od-danger-text);
+  --pa-danger-pressed: var(--od-danger-pressed);
+  --pa-danger-surface: var(--od-danger-surface);
+  --pa-disabled-text: var(--od-disabled-text);
+  --pa-disabled-bg: var(--od-disabled-background);
+  --pa-disabled-border: var(--od-disabled-border);
+  --pa-focus: var(--od-focus);
+  --pa-primary: var(--od-primary);
+  --pa-primary-hover: var(--od-primary-hover);
+  --pa-selection: var(--od-selection);
+  --pa-scrollbar: var(--od-scrollbar);
+  --pa-highlight: var(--od-highlight);
+  --pa-scrim: var(--od-scrim);
+  --pa-elevation-1: var(--od-elevation-1);
+  --pa-elevation-2: var(--od-elevation-2);
+  --pa-elevation-3: var(--od-elevation-3);
+
+  /* Шрифт по стандарту One Dark: Tahoma, запасные Segoe UI и Aptos; веб-шрифтов нет. */
+  --pa-font-display: "Tahoma", "Segoe UI", "Aptos", sans-serif;
+  --pa-font-body: "Tahoma", "Segoe UI", "Aptos", sans-serif;
+  --pa-font-mono: "Tahoma", "Segoe UI", "Aptos", sans-serif;
+
+  /* Скругления 6–10 px по стандарту, ритм 4 px и движение из ProAnima Brand. */
+  --pa-radius-sm: 6px;
+  --pa-radius-md: 8px;
+  --pa-radius-lg: 10px;
+  --pa-space-1: 4px;
+  --pa-space-2: 8px;
+  --pa-space-3: 12px;
+  --pa-space-4: 16px;
+  --pa-space-5: 24px;
+  --pa-space-6: 32px;
+  --pa-ease-standard: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --pa-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --pa-ease-exit: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --pa-ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --pa-ease: var(--pa-ease-standard);
+  --pa-dur-instant: 80ms;
+  --pa-dur-fast: 120ms;
+  --pa-dur-base: 200ms;
+  --pa-dur-reveal: 480ms;
+  --pa-dur-loop: 1400ms;
+  --pa-move-toast: 12px;
+  --pa-press-scale: 0.98;
+  --pa-focus-width: 2px;
+  --pa-focus-offset: 2px;
+  color-scheme: dark;
+}

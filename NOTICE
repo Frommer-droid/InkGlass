@@ -1,0 +1,11 @@
+InkGlass
+© 2026 ProAnima Studio
+
+This product is licensed under the MIT License (see LICENSE).
+
+It includes third-party work:
+
+- Interface icons from Lucide 1.88.0 (https://lucide.dev), taken through the ProAnima Brand icon set
+  (src/brand/pa-icons.js). ISC License, Copyright (c) 2026 Lucide Icons and Contributors; the icons
+  that come from Feather are under the MIT License, Copyright (c) 2013-present Cole Bemis.
+  Full text: src/brand/LICENSE-Lucide.txt.

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <title>InkGlass</title>
+  <link rel="stylesheet" href="brand/one-dark.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-pass">
+  <canvas id="board"></canvas>
+  <textarea id="editor" hidden spellcheck="false"></textarea>
+  <div id="dock">
+    <!-- Вертикальная узкая панель: режим, инструменты, текущие цвет и толщина, «Ещё».
+         Поповеры и настройки лежат в #panels рядом (справа, у правого края — слева) и не сдвигают
+         панель; в сквозном режиме их объединяет общий прямоугольник для Rust. -->
+    <div id="toolbar" role="toolbar" aria-label="InkGlass">
+      <span id="grip" aria-hidden="true" data-icon="grip-horizontal" data-icon-size="14"></span>
+      <div class="group">
+        <button id="mode"></button>
+      </div>
+      <div id="tools" class="group" role="group" data-i18n-label="help.tools"></div>
+      <div class="group">
+        <button id="copy-btn" data-i18n-label="toolbar.copy" data-icon="copy" data-icon-size="14"></button>
+        <button id="save-btn" data-i18n-label="toolbar.save" data-icon="save" data-icon-size="14"></button>
+        <button id="area-btn" data-i18n-label="toolbar.area" data-icon="scan" data-icon-size="14"></button>
+      </div>
+      <div class="group">
+        <button id="color-btn" aria-controls="color-pop" aria-expanded="false"><i></i></button>
+        <button id="width-btn" aria-controls="width-pop" aria-expanded="false"><i></i></button>
+      </div>
+      <div class="group">
+        <button id="clear" data-i18n-label="toolbar.clear" data-icon="trash" data-icon-size="14"></button>
+        <button id="more-btn" data-i18n-label="toolbar.more" aria-controls="more-pop" aria-expanded="false" data-icon="ellipsis" data-icon-size="14"></button>
+      </div>
+    </div>
+    <div id="panels" hidden>
+      <div id="marker-pop" class="pop" hidden>
+        <div id="marker-levels" role="group" data-i18n-label="tool.marker"></div>
+      </div>
+      <div id="color-pop" class="pop" hidden>
+        <div id="colors" role="group" data-i18n-label="help.colors"></div>
+      </div>
+      <div id="width-pop" class="pop" hidden>
+        <div id="widths" role="group" data-i18n-label="help.widths"></div>
+      </div>
+      <div id="more-pop" class="pop" role="group" data-i18n-label="toolbar.more" hidden>
+        <div class="group">
+          <button id="undo" data-i18n-label="toolbar.undo" data-icon="undo-2" data-icon-size="14"></button>
+          <button id="redo" data-i18n-label="toolbar.redo" data-icon="redo-2" data-icon-size="14"></button>
+        </div>
+        <div class="group">
+          <button id="fade-btn" data-i18n-label="toolbar.fade" data-icon="timer" data-icon-size="14"></button>
+          <button id="board-btn" data-i18n-label="toolbar.board" data-icon="presentation" data-icon-size="14"></button>
+        </div>
+        <div class="group">
+          <button id="shot-btn" data-i18n-label="toolbar.shot" data-icon="camera" data-icon-size="14"></button>
+          <button id="open-btn" data-i18n-label="toolbar.open" data-icon="folder-open" data-icon-size="14"></button>
+        </div>
+        <div class="group">
+          <button id="help-toggle" data-i18n-label="toolbar.help" data-icon="circle-question-mark" data-icon-size="14"></button>
+          <button id="settings-toggle" data-i18n-label="toolbar.settings" aria-controls="settings" aria-expanded="false" data-icon="settings" data-icon-size="14"></button>
+          <button id="hide" data-i18n-label="toolbar.hide" data-icon="x" data-icon-size="14"></button>
+        </div>
+      </div>
+      <section id="settings" data-i18n-label="settings.title" hidden>
+      <!-- Прокручиваемые разделы: Общие, Горячие клавиши, Дополнительно. Внизу закреплён
+           «О программе» с крестиком закрытия. Переключатель — то, что действует сразу;
+           подпись слева, переключатель справа. -->
+      <div id="settings-scroll">
+        <h3 data-i18n="settings.section.general"></h3>
+        <div class="row">
+          <label for="lang" data-i18n="settings.language.label"></label>
+          <span class="select"><select id="lang"></select><span class="select-icon" data-icon="chevron-down" data-icon-size="16"></span></span>
+        </div>
+        <label class="row">
+          <span data-i18n="settings.autostart"></span>
+          <input type="checkbox" role="switch" class="switch" id="autostart">
+        </label>
+        <button id="tour-again" class="text" data-i18n="tour.start"></button>
+
+        <details id="keys">
+          <summary><h3 data-i18n="settings.section.hotkeys"></h3><span class="chevron" data-icon="chevron-right" data-icon-size="16"></span></summary>
+          <p id="keys-note" class="error" role="status" hidden></p>
+          <h4 class="keys-heading" data-i18n="keys.global"></h4>
+          <div id="global-list"></div>
+          <div id="modifier-list"></div>
+          <div id="keys-list"></div>
+          <button id="keys-reset" class="text" data-i18n="keys.reset"></button>
+        </details>
+
+        <h3 data-i18n="settings.section.advanced"></h3>
+        <button id="reset-settings" class="text" data-i18n="settings.data.reset" aria-controls="reset-confirm" aria-expanded="false"></button>
+        <div id="reset-confirm" class="confirm" hidden>
+          <p data-i18n="settings.reset.confirm"></p>
+          <div class="confirm-actions">
+            <button id="reset-cancel" class="text" data-i18n="action.not_now"></button>
+            <button id="reset-apply" class="danger" data-i18n="settings.data.reset"></button>
+          </div>
+        </div>
+        <button id="quit" class="text" data-icon="log-out" data-icon-size="16"><span data-i18n="settings.quit"></span></button>
+      </div>
+
+      <!-- Закреплённый низ: слева «О программе», справа вертикальный контейнер с крестиком
+           на одной линии с заголовком. -->
+      <div id="settings-foot">
+        <div class="about">
+          <h3 data-i18n="settings.section.about"></h3>
+          <div class="about-row">
+            <img src="brand/inkglass.png" alt="" width="28" height="28">
+            <div class="about-meta">
+              <span class="about-name">InkGlass</span>
+              <span id="version" class="about-version"></span>
+            </div>
+          </div>
+        </div>
+        <div class="settings-close-box">
+          <button id="settings-close" data-icon="x" data-icon-size="16" data-i18n-label="action.close"></button>
+        </div>
+      </div>
+    </section>
+    </div>
+  </div>
+  <aside id="help" hidden></aside>
+  <canvas id="shot" hidden></canvas>
+  <div id="shot-tip" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

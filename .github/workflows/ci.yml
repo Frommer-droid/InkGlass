@@ -1,0 +1,96 @@
+# Проверки на каждый пуш и PR: Rust (clippy, тесты) и интерфейс (синтаксис, импорты, словари, тесты ядра).
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  # Из release.yml: проверить ровно то, что уходит в релиз.
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  interface:
+    name: Interface
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Syntax, imports, dictionaries, core tests
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm test
+
+  # На всех трёх системах: у каждой свой платформенный код (опрос Alt, окно, диалоги),
+  # и он должен компилироваться до релиза, а не впервые на теге.
+  rust:
+    name: Rust (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-22.04
+          - name: Windows
+            os: windows-latest
+          - name: macOS
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Linux system libraries
+        if: runner.os == 'Linux'
+        run: |
+          # Собираем на самой старой поддерживаемой Ubuntu LTS: glibc у программы не новее, чем
+          # у системы сборки, и AppImage тогда запускается и на старых дистрибутивах (каталог
+          # AppImage проверяет именно на ней). Крейту pipewire (через xcap) нужны заголовки
+          # PipeWire 1.x, в 22.04 только 0.3.48 — берём их из PPA. Нужны лишь для компиляции:
+          # программа libpipewire не загружает.
+          sudo add-apt-repository -y ppa:pipewire-debian/pipewire-upstream
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev librsvg2-dev libayatana-appindicator3-dev patchelf \
+            pkg-config libclang-dev libxcb1-dev libxrandr-dev libdbus-1-dev \
+            libpipewire-0.3-dev libwayland-dev libegl-dev libgbm-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Format
+        if: runner.os == 'Linux'
+        working-directory: src-tauri
+        run: cargo fmt --check
+
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Tests
+        working-directory: src-tauri
+        run: cargo test --locked
